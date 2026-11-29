@@ -38,7 +38,7 @@ Roost uses its own storage engine instead of SQLite. Because spaces are small, e
 
 ## Using Roost from web apps
 
-Roost is built for web apps first. The official client is available on npm and works in Node.js, Bun, Deno and edge runtimes, with TypeScript types included.
+Roost is built for web apps first. The official client is planned on npm first and should works in Node.js, Bun, Deno and edge runtimes, with TypeScript types included.
 
 ```sh
 npm install roost
