@@ -23,6 +23,8 @@ await team.put("members", "dbuser", {       // stored in team-maintainers
   name: "dbuser",
   role: "owner",
 })
+
+const all = await team.scan("members")       // only this team's data
 ```
 There is no shared table that every request fights over. A busy team never slows down another team, and the lifetime and location of every piece of data is visible in how you name your spaces.
 
