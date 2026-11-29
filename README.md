@@ -23,6 +23,49 @@ await team.put("members", "dbuser", {       // stored in team-maintainers
   name: "dbuser",
   role: "owner",
 })
+```
+There is no shared table that every request fights over. A busy team never slows down another team, and the lifetime and location of every piece of data is visible in how you name your spaces.
+
+## How Roost is built
+
+Roost is written in Go and ships as a single binary. You run one process on each machine, and all processes that point at the same storage bucket form one fleet. They find each other through that bucket, so adding a server is as simple as starting another process.
+
+The storage bucket is the source of truth. It holds a snapshot of every space, the log of recent changes, and small ownership records. A server becomes the owner of a space by winning a conditional write on that space's ownership record, which guarantees that two servers can never change the same space at the same time. If a server dies, its ownership records expire and the other servers take over its spaces.
+
+Roost uses its own storage engine instead of SQLite. Because spaces are small, each active space is kept fully in memory as plain maps and indexes, backed by an append-only log and periodic snapshots. This keeps the engine small, the log easy to replicate, and recovery as simple as loading a snapshot and replaying the log after it.
+
+## Using Roost from web apps
+
+Roost is built for web apps first. The official client is available on npm and works in Node.js, Bun, Deno and edge runtimes, with TypeScript types included.
+
+```sh
+npm install roost
+```
+
+```js
+import { connect } from "roost"
+
+const db = connect("https://roost.internal")
+```
+
+## **Inspiration**
+
+Roost is inspired by [celld](https://github.com/denoland/celld) from Deno, which runs Cloudflare Durable Objects on your own machines, and by Cloudflare Durable Objects themselves. The idea of many small spaces with one owner each, and of using a storage bucket as the source of truth without a separate coordinator, comes from these projects.
+
+Roost takes a different path in one important way: it owns the whole implementation. It has its own API instead of following Cloudflare's, its own storage engine instead of SQLite, and its own log format. This keeps Roost independent of decisions made by other projects and lets every part be designed around spaces from the start.
+
+## **Project status**
+
+Roost is in the design phase. The rules for spaces, ownership and the storage engine are still being shaped, and nothing is stable yet.
+
+## **Contributing**
+
+The project is young and the design is still open. Ideas, questions and criticism of the ownership and durability rules are especially welcome, since getting those rules right is the most important part of the project.
+
+## **License**
+
+Roost is licensed under the Apache License 2.0. See [LICENSE](LICENSE) for details.
+
 
 const owner = await team.get("members", "dbuser")
 const all = await team.scan("members")      // only this team's data
