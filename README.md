@@ -65,7 +65,3 @@ The project is young and the design is still open. Ideas, questions and criticis
 ## **License**
 
 Roost is licensed under the Apache License 2.0. See [LICENSE](LICENSE) for details.
-
-
-const owner = await team.get("members", "dbuser")
-const all = await team.scan("members")      // only this team's data
