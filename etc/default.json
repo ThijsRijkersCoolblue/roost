@@ -1,3 +1,9 @@
 {
-  "spaces": []
+  "listen": "127.0.0.1:7070",
+  "dataDir": "~/.roost",
+  "apiKey": "",
+  "spaces": [],
+  "cluster": {
+    "join": []
+  }
 }
