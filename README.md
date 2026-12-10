@@ -38,9 +38,28 @@ Roost also runs on a single server. This uses the same code as a fleet of one: t
 
 In a fleet, a small group of servers keeps track of which servers exist and which server owns each space. They agree on this using Raft, a consensus protocol that is built into Roost rather than run as a separate service. Every space is stored on a few servers, and its owner copies each change to the others before it is confirmed. Every change of ownership gets a new epoch number, and servers reject writes from an owner with an old epoch, so two servers can never change the same space at the same time. If a server dies, the fleet notices and hands its spaces to servers that already hold a copy.
 
-Roost uses its own storage engine instead of SQLite. Because spaces are small, each active space is kept fully in memory as plain maps and indexes, backed by an append-only log and periodic snapshots. This keeps the engine small, the log easy to replicate, and recovery as simple as loading a snapshot and replaying the log after it.
+Roost has its own storage engine. Because spaces are small, each active space is kept fully in memory as plain maps and indexes, backed by an append-only log and periodic snapshots. This keeps the engine small, the log easy to replicate, and recovery as simple as loading a snapshot and replaying the log after it.
 
 Because Roost includes its own consensus and replication, correctness matters more than anything else. Time, network and disk are hidden behind small interfaces, so the whole fleet can run in a simulator that drops and reorders messages, crashes servers and damages disks, and every failure can be replayed from a single seed.
+
+## Building and running
+
+You need Go 1.27 or newer. The build tool produces a static binary in `dist/`.
+
+```sh
+go run ./tools/build        # build dist/roost for this machine
+go run ./tools/build -all   # build for darwin and linux, amd64 and arm64
+```
+
+Then run it:
+
+```sh
+./dist/roost serve     # start Roost
+./dist/roost version   # print the version
+./dist/roost stop      # stop running Roost instances
+```
+
+Settings will live in `~/roost.json`: the address to listen on, the data directory, the API key and the servers to join. The defaults are in [etc/default.json](etc/default.json). Right now `serve` only prints a welcome message. The storage engine, the API and clustering come next.
 
 ## Using Roost from web apps
 
@@ -60,7 +79,7 @@ const db = connect("https://roost.internal")
 
 Roost is inspired by [celld](https://github.com/denoland/celld) from Deno, which runs Cloudflare Durable Objects on your own machines, and by Cloudflare Durable Objects themselves. The idea of many small spaces with one owner each comes from these projects.
 
-Roost takes a different path in one important way: it owns the whole implementation. It has its own API instead of following Cloudflare's, its own storage engine instead of SQLite, its own log format, and its own replication and consensus instead of relying on object storage or an external coordinator. This keeps Roost independent of other projects and services and lets every part be designed around spaces from the start.
+Roost takes a different path in one important way: it owns the whole implementation. It has its own API instead of following Cloudflare's, its own storage engine and log format instead of building on SQLite like Durable Objects, and its own replication and consensus instead of relying on object storage or an external coordinator. This keeps Roost independent of other projects and services and lets every part be designed around spaces from the start.
 
 ## **Project status**
 
