@@ -1,4 +1,4 @@
-# Roost
+<img src="docs/logo.svg" alt="Roost feather logo" width="191">
 
 Roost is a small, distributed database that stores your data in many tiny databases called spaces. Each space lives in memory while it is in use, is saved to object storage when it is not, and can move freely between servers. The goal is a database that is easy to run, easy to reason about, and fast, where you always know where a piece of data lives and who is allowed to change it.
 

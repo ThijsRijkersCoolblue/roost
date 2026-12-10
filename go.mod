@@ -1,3 +1,3 @@
-module github.com/thijsrijkers/roost
+module roost
 
 go 1.27.4
